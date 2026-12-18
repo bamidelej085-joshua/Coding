@@ -1,0 +1,32 @@
+# Unzips codeconnect.zip when it is uploaded to the repository root, then removes the zip.
+name: Unzip CodeConnect
+
+on:
+  push:
+    paths:
+      - 'codeconnect.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@v4
+
+      - name: Extract the zip and remove it
+        run: |
+          if [ ! -f codeconnect.zip ]; then echo "No codeconnect.zip found"; exit 0; fi
+          unzip -o codeconnect.zip
+          rm codeconnect.zip
+
+      - name: Commit the extracted files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Extract codeconnect.zip [skip ci]" || echo "Nothing to commit"
+          git push
